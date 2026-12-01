@@ -1,16 +1,2158 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NATO FC | Team Manager</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef2f8;color:#132640;font:15px system-ui,sans-serif}header{background:#08264d;color:white;padding:24px;display:flex;align-items:center;gap:20px}header img{width:85px;border-radius:12px}h1,h2,h3,p{margin:0 0 12px}header p{color:#b7cce5;margin:0}main{max-width:1100px;margin:auto;padding:20px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}button,select,input{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:10px}button{background:#123b70;color:white;cursor:pointer;border:0}button.alt{background:#e5edf8;color:#16365c}button.danger{background:#a52d47}button.active{background:#0871b9}.panel{background:white;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 15px #10294b0b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.stat{font-size:30px;font-weight:800}.blue{border-top:6px solid #1675d1}.pink{border-top:6px solid #e65e9b}.player{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e7edf5}.muted{color:#64748b;font-size:13px}.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center}input{min-width:0;width:150px}input[type=number]{width:86px}input[type=checkbox]{width:auto}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0} .scroll{overflow:auto} .pill{background:#eaf1fa;padding:4px 9px;border-radius:20px;font-size:12px} @media(max-width:500px){header{padding:16px}header img{width:64px}main{padding:12px}.panel{padding:14px}h1{font-size:24px}}
-dialog{border:0;border-radius:16px;padding:20px;width:min(720px,94vw);max-height:90vh;color:#132640}dialog::backdrop{background:#08264d88}#historyEditor table input{width:68px}#historyEditor select{max-width:150px}#historyEditor input[type=date]{width:160px}#historyEditor .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}</style><header><img src="logo.webp" alt="NATO FC"><div><h1>NATO FC</h1><p>2024 • Sống cùng đam mê</p></div></header><div style="max-width:1100px;margin:16px auto;padding:0 20px"><div id="onlineBox"><button id="refreshBtn" onclick="refreshData()">↻ Tải dữ liệu mới nhất</button> <button class="alt" onclick="oldBackup()">Xuất dữ liệu V1</button></div><p id="syncStatus" role="status" style="margin-top:10px" class="muted">Đang tải dữ liệu chung…</p></div><main inert><nav class="tabs"><button onclick="tab('match')">⚽ Chia đội</button><button onclick="tab('members')">Thành viên</button><button onclick="tab('history')">Lịch sử & thống kê</button></nav><section id="match"><div id="summary" class="grid"></div><div class="panel"><h2>Lịch thi đấu</h2><div class="fields"><button class="alt" onclick="week(-1)">‹ Tuần trước</button><span id="weekLabel"></span><button class="alt" onclick="week(1)">Tuần sau ›</button></div><div id="days" class="tabs" style="margin-top:14px"></div><h3>Đăng ký tham gia</h3><div id="attendance"></div><br><button onclick="balance()">⚡ Tự động chia đội</button> <button class="alt" onclick="clearTeams()">Xóa đội hình</button></div><div class="grid"><div class="panel blue"><h2>🔵 Đội áo xanh</h2><div id="blue"></div></div><div class="panel pink"><h2>🌸 Đội áo hồng</h2><div id="pink"></div></div></div><div class="panel"><h2>Kết quả trận đấu</h2><div class="fields">Xanh <input id="scoreB" type="number" min="0" value="0"> Hồng <input id="scoreP" type="number" min="0" value="0"><button onclick="saveResult()">Lưu kết quả</button></div><p class="muted">Nhập bàn thắng và kiến tạo của từng cầu thủ trước khi lưu.</p></div></section><section id="members" class="hidden"><div class="panel"><h2>Hồ sơ cầu thủ</h2><form id="memberForm" class="fields"><input id="name" placeholder="Tên cầu thủ" required><input id="number" placeholder="Số áo" type="number" min="0" max="99"><select id="position"><option>Thủ môn</option><option>Hậu vệ</option><option>Tiền vệ</option><option>Tiền đạo</option><option>Đa năng</option></select><label>Kỹ thuật <input id="skill" type="number" min="1" max="10" value="5" required></label><label>Thể lực <input id="fitness" type="number" min="1" max="10" value="5" required></label><label>Phối hợp <input id="teamwork" type="number" min="1" max="10" value="5" required></label><button type="submit">Lưu cầu thủ</button><button type="button" class="alt" onclick="resetForm()">Hủy sửa</button></form></div><div class="panel scroll"><table><thead><tr><th>Tên</th><th>Số áo</th><th>Vị trí</th><th>KT / TL / PH</th><th>Điểm</th><th>Thao tác</th></tr></thead><tbody id="roster"></tbody></table></div></section><section id="history" class="hidden"><div class="panel scroll"><h2>Thống kê cầu thủ</h2><table><thead><tr><th>Cầu thủ</th><th>Trận</th><th>Thắng</th><th>Bàn</th><th>Kiến tạo</th><th>Tỷ lệ thắng</th></tr></thead><tbody id="stats"></tbody></table></div><div class="panel"><h2>Lịch sử trận đấu</h2><button onclick="openHistory()">+ Thêm trận đấu</button><div id="results" style="margin-top:12px"></div></div><div class="panel"><button onclick="exportData()">Xuất dữ liệu JSON</button> <label>Nhập bản sao lưu <input type="file" accept=".json" onchange="importData(event)" style="width:220px"></label></div></section></main><dialog id="historyEditor"><form id="historyForm"><h2 id="historyTitle"></h2><div class="fields"><label>Ngày <input id="historyDate" type="date" required></label><label>🔵 Xanh <input id="historyB" type="number" min="0" max="9999" required></label><label>🌸 Hồng <input id="historyP" type="number" min="0" max="9999" required></label></div><div class="scroll"><table><thead><tr><th>Cầu thủ</th><th>Đội</th><th>Bàn</th><th>Kiến tạo</th></tr></thead><tbody id="historyRows"></tbody></table></div><div class="actions"><button type="submit">Lưu trận đấu</button><button type="button" class="alt" onclick="$('historyEditor').close()">Hủy</button></div></form></dialog><script>
-const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let db={players:[],matches:{}},revision=0,busy=false,ready=false,confirmed=JSON.stringify(db);
-async function api(method='GET',body){const r=await fetch('/api/state',{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});let x=await r.json();if(!r.ok)throw Error(x.error||'Lỗi kết nối');return x}
-function status(t){$('syncStatus').textContent=t}
-function lock(v){busy=v;document.querySelector('main').inert=v||!ready;$('refreshBtn').disabled=v}
-async function refreshData(){if(busy)return;lock(true);status('Đang tải dữ liệu chung…');try{let x=await api();db=x.state;revision=x.revision;confirmed=JSON.stringify(db);ready=true;scoreDirty=false;resetForm();render();status('Đã tải dữ liệu mới nhất')}catch(e){status('Không tải được dữ liệu: '+e.message+' — bấm tải lại để thử lại.')}finally{lock(false)}}
-function oldBackup(){try{let raw=localStorage.getItem('natoFC');if(!raw)return alert('Không tìm thấy dữ liệu V1 trên tên miền này. Hãy xuất JSON từ website V1.');downloadBackup(raw)}catch(e){alert(e.message)}}
-function downloadBackup(raw){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='nato-fc-backup.json';a.click();URL.revokeObjectURL(a.href)}
-let edit=null,offset=0,selected='',memberDirty=false,scoreDirty=false,historyKey=null; $('memberForm').addEventListener('input',()=>memberDirty=true); for(const id of ['scoreB','scoreP'])$(id).addEventListener('input',()=>scoreDirty=true);const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;function dates(){let d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);return [1,3,6].map(n=>{let x=new Date(d);x.setDate(x.getDate()+n);return dateKey(x)})}function match(){return db.matches[selected]??(db.matches[selected]={attendance:{},blue:[],pink:[],events:{}})}async function save(){if(busy||!ready)return false;lock(true);status('Đang lưu lên D1…');try{let snapshot=JSON.stringify(db);let x=await api('PUT',{state:JSON.parse(snapshot),revision});revision=x.revision;confirmed=snapshot;status('Đã lưu lên D1');return true}catch(e){db=JSON.parse(confirmed);render();status('Chưa lưu: '+e.message+' — hãy tải lại và thực hiện lại thao tác.');alert('Chưa lưu: '+e.message+' Hãy tải lại dữ liệu.');return false}finally{lock(false)}}function rating(p){return (p.skill*.5+p.fitness*.3+p.teamwork*.2)}function tab(id){for(let x of ['match','members','history'])$(x).classList.toggle('hidden',x!==id);render()}function week(n){scoreDirty=false;offset+=n;selected=dates()[0];render()}function choose(d){scoreDirty=false;selected=d;render()}function setAttend(id,v){let m=match();m.attendance[id]=v;if(v!=='yes'){m.blue=m.blue.filter(x=>x!==id);m.pink=m.pink.filter(x=>x!==id)}save();render()}function balance(){let m=match(),ps=db.players.filter(p=>m.attendance[p.id]==='yes').sort((a,b)=>rating(b)-rating(a));m.blue=[];m.pink=[];let totals=[0,0],gk=[0,0];for(let p of ps){let t=m.blue.length>m.pink.length?1:m.pink.length>m.blue.length?0:p.position==='Thủ môn'&&gk[0]!==gk[1]?(gk[0]<gk[1]?0:1):totals[0]<=totals[1]?0:1; m[t?'pink':'blue'].push(p.id);totals[t]+=rating(p);if(p.position==='Thủ môn')gk[t]++}save();render()}function move(id,from){let m=match(),to=from==='blue'?'pink':'blue';m[from]=m[from].filter(x=>x!==id);m[to].push(id);save();render()}function clearTeams(){let m=match();m.blue=[];m.pink=[];save();render()}function eventVal(id,k,v){(match().events[id]??={})[k]=Math.max(0,Math.floor(Number(v)||0));save()}function team(k){let m=match(),ps=m[k].map(id=>db.players.find(p=>p.id===id)).filter(Boolean);return `<p class="muted">${ps.length} cầu thủ • Tổng điểm ${ps.reduce((s,p)=>s+rating(p),0).toFixed(1)}</p>`+(ps.map(p=>`<div class="player"><div><b>${esc(p.name)}</b> <span class="pill">${rating(p).toFixed(1)}</span><div class="muted">${esc(p.position)} · #${esc(p.number||'–')}</div><label>Bàn <input style="width:60px" type="number" min="0" value="${m.events[p.id]?.g||0}" onchange="eventVal('${p.id}','g',this.value)"></label> <label>Kiến tạo <input style="width:60px" type="number" min="0" value="${m.events[p.id]?.a||0}" onchange="eventVal('${p.id}','a',this.value)"></label></div><button class="alt" onclick="move('${p.id}','${k}')">Đổi đội</button></div>`).join('')||'<p class="muted">Chưa có cầu thủ</p>')}function resetForm(){$('memberForm').reset();edit=null;memberDirty=false} $('memberForm').onsubmit=e=>{e.preventDefault();let p={id:edit||crypto.randomUUID(),name:$('name').value.trim(),number:$('number').value,position:$('position').value,skill:+$('skill').value,fitness:+$('fitness').value,teamwork:+$('teamwork').value};if(!p.name)return;if(edit)db.players=db.players.map(x=>x.id===edit?p:x);else db.players.push(p);save();resetForm();render()};function editPlayer(id){let p=db.players.find(x=>x.id===id);edit=id;for(let k of ['name','number','position','skill','fitness','teamwork'])$(k).value=p[k];$('name').focus()}function delPlayer(id){if(!confirm('Xóa cầu thủ khỏi danh sách hiện tại?'))return;db.players=db.players.filter(p=>p.id!==id);for(let m of Object.values(db.matches)){if(m.result)continue;m.blue=m.blue.filter(x=>x!==id);m.pink=m.pink.filter(x=>x!==id);delete m.attendance[id]}save();render()}async function saveResult(){let m=match(),b=+$('scoreB').value,p=+$('scoreP').value;if(!m.blue.length||!m.pink.length||!Number.isInteger(b)||!Number.isInteger(p)||b<0||p<0)return alert('Cần hai đội và tỷ số hợp lệ');if(m.result&&!confirm('Cập nhật kết quả đã lưu?'))return;m.result={b,p,players:[...m.blue,...m.pink].map(id=>({id,name:db.players.find(x=>x.id===id)?.name||'',team:m.blue.includes(id)?'blue':'pink',g:m.events[id]?.g||0,a:m.events[id]?.a||0}))};if(await save()){scoreDirty=false;render();alert('Đã lưu kết quả')}}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='nato-fc-backup.json';a.click();URL.revokeObjectURL(a.href)}async function importData(e){try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.players)||!x.matches||!x.players.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]+$/.test(p.id)&&typeof p.name==='string'))throw 0;if(confirm('Thay thế dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();render()}}catch{alert('Tệp không hợp lệ')}}function openHistory(d=null){if(busy||!ready)return;historyKey=d;let r=d?db.matches[d]?.result:null;if(d&&!r)return;let players=new Map(db.players.map(p=>[p.id,{id:p.id,name:p.name,team:'',g:0,a:0}]));for(let p of r?.players||[])players.set(p.id,p);$('historyTitle').textContent=d?'Sửa trận đấu':'Thêm trận đấu';$('historyDate').value=d||selected||dateKey(new Date());$('historyDate').readOnly=!!d;$('historyB').value=r?.b??0;$('historyP').value=r?.p??0;$('historyRows').innerHTML=[...players.values()].map(p=>`<tr data-id="${esc(p.id)}"><td>${esc(p.name)}</td><td><select aria-label="Đội"><option value="">Không tham gia</option><option value="blue" ${p.team==='blue'?'selected':''}>Áo xanh</option><option value="pink" ${p.team==='pink'?'selected':''}>Áo hồng</option></select></td><td><input aria-label="Bàn" type="number" min="0" max="9999" required value="${p.g||0}"></td><td><input aria-label="Kiến tạo" type="number" min="0" max="9999" required value="${p.a||0}"></td></tr>`).join('');$('historyEditor').showModal()}
-$('historyForm').onsubmit=async e=>{e.preventDefault();if(busy)return;let d=$('historyDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return; if(!historyKey&&db.matches[d]?.result)return alert('Ngày này đã có kết quả. Hãy dùng nút Sửa.');let players=[...$('historyRows').rows].map(row=>{let [g,a]=row.querySelectorAll('input');return {id:row.dataset.id,name:row.cells[0].textContent,team:row.querySelector('select').value,g:+g.value,a:+a.value}}).filter(p=>p.team);if(!players.some(p=>p.team==='blue')||!players.some(p=>p.team==='pink'))return alert('Mỗi đội cần ít nhất một cầu thủ.');let m=db.matches[d]??={attendance:{},blue:[],pink:[],events:{}};m.blue=players.filter(p=>p.team==='blue').map(p=>p.id);m.pink=players.filter(p=>p.team==='pink').map(p=>p.id);m.attendance={...m.attendance};for(let id of Object.keys(m.attendance))if(m.attendance[id]==='yes')m.attendance[id]='pending';m.events={};for(let p of players){m.attendance[p.id]='yes';m.events[p.id]={g:p.g,a:p.a}}m.result={b:+$('historyB').value,p:+$('historyP').value,players};if(await save()){$('historyEditor').close();scoreDirty=false;render()}};
-async function deleteHistory(d){if(busy||!db.matches[d]?.result||!confirm('Xóa kết quả trận '+d+'? Đội hình và điểm danh vẫn được giữ.'))return;delete db.matches[d].result;if(await save()){scoreDirty=false;render()}}
-async function autoSync(){if(busy||document.hidden||$('historyEditor').open||edit||memberDirty||scoreDirty||document.activeElement?.matches('input,select,textarea'))return; if(!ready){await refreshData();return} lock(true);try{let x=await api();if(x.revision!==revision){db=x.state;revision=x.revision;confirmed=JSON.stringify(db);render()}status('Đã đồng bộ • '+new Date().toLocaleTimeString('vi-VN'))}catch(e){status('Đồng bộ tạm gián đoạn: '+e.message)}finally{lock(false)}}
-function render(){let ds=dates();if(!ds.includes(selected))selected=ds[0];let m=match();$('weekLabel').textContent=ds[0]+' → '+ds[2];$('days').innerHTML=ds.map((d,i)=>`<button class="${d===selected?'active':'alt'}" onclick="choose('${d}')">${['Thứ 3','Thứ 5','Chủ nhật'][i]} · ${d.slice(8)}/${d.slice(5,7)}</button>`).join('');$('summary').innerHTML=[['Thành viên',db.players.length],['Đăng ký trận này',db.players.filter(p=>m.attendance[p.id]==='yes').length],['Trận đã lưu',Object.values(db.matches).filter(x=>x.result).length]].map(([l,v])=>`<div class="panel"><div class="muted">${l}</div><div class="stat">${v}</div></div>`).join('');$('attendance').innerHTML=db.players.map(p=>`<div class="player"><span><b>${esc(p.name)}</b> <span class="muted">${esc(p.position)} · ${rating(p).toFixed(1)}</span></span><select onchange="setAttend('${p.id}',this.value)">${[['pending','Chưa xác nhận'],['yes','Tham gia'],['no','Vắng']].map(([v,l])=>`<option value="${v}" ${(m.attendance[p.id]||'pending')===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')||'<p class="muted">Hãy thêm cầu thủ ở mục Thành viên trước.</p>';$('blue').innerHTML=team('blue');$('pink').innerHTML=team('pink');if(!scoreDirty){$('scoreB').value=m.result?.b??0;$('scoreP').value=m.result?.p??0;}$('roster').innerHTML=db.players.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.number)}</td><td>${esc(p.position)}</td><td>${p.skill} / ${p.fitness} / ${p.teamwork}</td><td>${rating(p).toFixed(1)}</td><td><button class="alt" onclick="editPlayer('${p.id}')">Sửa</button> <button class="danger" onclick="delPlayer('${p.id}')">Xóa</button></td></tr>`).join('');let rs=Object.entries(db.matches).filter(([d,m])=>m.result).sort((a,b)=>b[0].localeCompare(a[0]));$('stats').innerHTML=db.players.map(p=>{let n=0,w=0,g=0,a=0;for(let [,m] of rs){let r=m.result,x=r.players.find(x=>x.id===p.id);if(x){n++;g+=x.g;a+=x.a;if(x.team==='blue'?r.b>r.p:r.p>r.b)w++}}return `<tr><td>${esc(p.name)}</td><td>${n}</td><td>${w}</td><td>${g}</td><td>${a}</td><td>${n?Math.round(w/n*100):0}%</td></tr>`}).join('');$('results').innerHTML=rs.map(([d,m])=>`<div class="player"><b>${esc(d)}</b><span>🔵 ${m.result.b} – ${m.result.p} 🌸</span><span class="muted">${m.result.players.length} cầu thủ</span><div class="fields"><button class="alt" onclick="openHistory('${d}')">Sửa</button><button class="danger" onclick="deleteHistory('${d}')">Xóa</button></div></div>`).join('')||'<p class="muted">Chưa có kết quả.</p>'}render();lock(false);refreshData();setInterval(autoSync,10000);
-</script></html>
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+    <title>NATO FC | Team Manager</title>
+
+    <style>
+        /* =====================================
+           1. GIAO DIỆN CHUNG
+        ===================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eef2f8;
+            color: #132640;
+            font: 15px system-ui, sans-serif;
+        }
+
+        h1, h2, h3, p {
+            margin: 0 0 12px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* =====================================
+           2. HEADER
+        ===================================== */
+
+        header {
+            background: #08264d;
+            color: white;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header img {
+            width: 85px;
+            border-radius: 12px;
+        }
+
+        header p {
+            color: #b7cce5;
+            margin: 0;
+        }
+
+        /* =====================================
+           3. MENU VÀ BUTTON
+        ===================================== */
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button, select, input {
+            font: inherit;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 10px;
+        }
+
+        button {
+            background: #123b70;
+            color: white;
+            cursor: pointer;
+            border: 0;
+        }
+
+        button.alt {
+            background: #e5edf8;
+            color: #16365c;
+        }
+
+        button.danger {
+            background: #a52d47;
+        }
+
+        button.active {
+            background: #0871b9;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* =====================================
+           4. PANEL VÀ GRID
+        ===================================== */
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 15px #10294b0b;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .stat {
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .blue {
+            border-top: 6px solid #1675d1;
+        }
+
+        .pink {
+            border-top: 6px solid #e65e9b;
+        }
+
+        .player {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e7edf5;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .scroll {
+            overflow: auto;
+        }
+
+        .pill {
+            background: #eaf1fa;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* =====================================
+           5. INPUT VÀ TABLE
+        ===================================== */
+
+        input {
+            min-width: 0;
+            width: 150px;
+        }
+
+        input[type="number"] {
+            width: 86px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* =====================================
+           6. HỘP THOẠI LỊCH SỬ
+        ===================================== */
+
+        dialog {
+            border: 0;
+            border-radius: 16px;
+            padding: 20px;
+            width: min(720px, 94vw);
+            max-height: 90vh;
+            color: #132640;
+        }
+
+        dialog::backdrop {
+            background: #08264d88;
+        }
+
+        #historyEditor table input {
+            width: 68px;
+        }
+
+        #historyEditor select {
+            max-width: 150px;
+        }
+
+        #historyEditor input[type="date"] {
+            width: 160px;
+        }
+
+        #historyEditor .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        /* =====================================
+           7. RESPONSIVE ĐIỆN THOẠI
+        ===================================== */
+
+        @media (max-width: 500px) {
+
+            header {
+                padding: 16px;
+            }
+
+            header img {
+                width: 64px;
+            }
+
+            main {
+                padding: 12px;
+            }
+
+            .panel {
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .player {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         HEADER NATO FC
+    ====================================== -->
+
+    <header>
+
+        <img src="logo.webp" alt="NATO FC">
+
+        <div>
+            <h1>NATO FC</h1>
+            <p>2024 • Sống cùng đam mê</p>
+        </div>
+
+    </header>
+
+    <!-- =====================================
+         ĐỒNG BỘ CLOUDFLARE D1
+    ====================================== -->
+
+    <div style="
+        max-width: 1100px;
+        margin: 16px auto;
+        padding: 0 20px;
+    ">
+
+        <div id="onlineBox">
+
+            <button id="refreshBtn"
+                onclick="refreshData()">
+
+                ↻ Tải dữ liệu mới nhất
+
+            </button>
+
+        </div>
+
+        <p id="syncStatus"
+            role="status"
+            class="muted"
+            style="margin-top:10px">
+
+            Đang tải dữ liệu chung…
+
+        </p>
+
+    </div>
+
+    <!-- =====================================
+         NỘI DUNG CHÍNH
+    ====================================== -->
+
+    <main inert>
+
+        <!-- MENU -->
+
+        <nav class="tabs">
+
+            <button onclick="tab('match')">
+                ⚽ Chia đội
+            </button>
+
+            <button onclick="tab('members')">
+                Thành viên
+            </button>
+
+            <button onclick="tab('history')">
+                Lịch sử & thống kê
+            </button>
+
+        </nav>
+
+        <!-- =================================
+             TAB CHIA ĐỘI
+        ================================== -->
+
+        <section id="match">
+
+            <div id="summary" class="grid"></div>
+
+            <!-- LỊCH THI ĐẤU -->
+
+            <div class="panel">
+
+                <h2>Lịch thi đấu</h2>
+
+                <div class="fields">
+
+                    <button class="alt"
+                        onclick="week(-1)">
+                        ‹ Tuần trước
+                    </button>
+
+                    <span id="weekLabel"></span>
+
+                    <button class="alt"
+                        onclick="week(1)">
+                        Tuần sau ›
+                    </button>
+
+                </div>
+
+                <div id="days"
+                    class="tabs"
+                    style="margin-top:14px">
+                </div>
+
+                <h3>Đăng ký tham gia</h3>
+
+                <div id="attendance"></div>
+
+                <br>
+
+                <button onclick="balance()">
+                    ⚡ Tự động chia đội
+                </button>
+
+                <button class="alt"
+                    onclick="clearTeams()">
+                    Xóa đội hình
+                </button>
+
+            </div>
+
+            <!-- ĐỘI XANH VÀ ĐỘI HỒNG -->
+
+            <div class="grid">
+
+                <div class="panel blue">
+
+                    <h2>🔵 Đội áo xanh</h2>
+
+                    <div id="blue"></div>
+
+                </div>
+
+                <div class="panel pink">
+
+                    <h2>🌸 Đội áo hồng</h2>
+
+                    <div id="pink"></div>
+
+                </div>
+
+            </div>
+
+            <!-- KẾT QUẢ -->
+
+            <div class="panel">
+
+                <h2>Kết quả trận đấu</h2>
+
+                <div class="fields">
+
+                    Xanh
+
+                    <input id="scoreB"
+                        type="number"
+                        min="0"
+                        value="0">
+
+                    Hồng
+
+                    <input id="scoreP"
+                        type="number"
+                        min="0"
+                        value="0">
+
+                    <button onclick="saveResult()">
+                        Lưu kết quả
+                    </button>
+
+                </div>
+
+                <p class="muted">
+                    Nhập bàn thắng và kiến tạo của
+                    từng cầu thủ trước khi lưu.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- =================================
+             TAB THÀNH VIÊN
+        ================================== -->
+
+        <section id="members" class="hidden">
+
+            <div class="panel">
+
+                <h2>Hồ sơ cầu thủ</h2>
+
+                <form id="memberForm" class="fields">
+
+                    <input id="name"
+                        placeholder="Tên cầu thủ"
+                        required>
+
+                    <input id="number"
+                        placeholder="Số áo"
+                        type="number"
+                        min="0"
+                        max="99">
+
+                    <select id="position">
+
+                        <option>Thủ môn</option>
+                        <option>Hậu vệ</option>
+                        <option>Tiền vệ</option>
+                        <option>Tiền đạo</option>
+                        <option>Đa năng</option>
+
+                    </select>
+
+                    <label>
+                        Kỹ thuật
+
+                        <input id="skill"
+                            type="number"
+                            min="1"
+                            max="10"
+                            value="5"
+                            required>
+                    </label>
+
+                    <label>
+                        Thể lực
+
+                        <input id="fitness"
+                            type="number"
+                            min="1"
+                            max="10"
+                            value="5"
+                            required>
+                    </label>
+
+                    <label>
+                        Phối hợp
+
+                        <input id="teamwork"
+                            type="number"
+                            min="1"
+                            max="10"
+                            value="5"
+                            required>
+                    </label>
+
+                    <button type="submit">
+                        Lưu cầu thủ
+                    </button>
+
+                    <button type="button"
+                        class="alt"
+                        onclick="resetForm()">
+                        Hủy sửa
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- DANH SÁCH CẦU THỦ -->
+
+            <div class="panel scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Tên</th>
+                            <th>Số áo</th>
+                            <th>Vị trí</th>
+                            <th>KT / TL / PH</th>
+                            <th>Điểm</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="roster"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- =================================
+             TAB LỊCH SỬ VÀ THỐNG KÊ
+        ================================== -->
+
+        <section id="history" class="hidden">
+
+            <!-- THỐNG KÊ -->
+
+            <div class="panel scroll">
+
+                <h2>Thống kê cầu thủ</h2>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Cầu thủ</th>
+                            <th>Trận</th>
+                            <th>Thắng</th>
+                            <th>Bàn</th>
+                            <th>Kiến tạo</th>
+                            <th>Tỷ lệ thắng</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="stats"></tbody>
+
+                </table>
+
+            </div>
+
+            <!-- LỊCH SỬ TRẬN ĐẤU -->
+
+            <div class="panel">
+
+                <h2>Lịch sử trận đấu</h2>
+
+                <button onclick="openHistory()">
+                    + Thêm trận đấu
+                </button>
+
+                <div id="results"
+                    style="margin-top:12px">
+                </div>
+
+            </div>
+
+            <!-- SAO LƯU -->
+
+            <div class="panel">
+
+                <button onclick="exportData()">
+                    Xuất dữ liệu JSON
+                </button>
+
+                <label>
+
+                    Nhập bản sao lưu
+
+                    <input type="file"
+                        accept=".json"
+                        onchange="importData(event)"
+                        style="width:220px">
+
+                </label>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =====================================
+         HỘP THOẠI THÊM / SỬA TRẬN ĐẤU
+    ====================================== -->
+
+    <dialog id="historyEditor">
+
+        <form id="historyForm">
+
+            <h2 id="historyTitle"></h2>
+
+            <div class="fields">
+
+                <label>
+                    Ngày
+
+                    <input id="historyDate"
+                        type="date"
+                        required>
+                </label>
+
+                <label>
+                    🔵 Xanh
+
+                    <input id="historyB"
+                        type="number"
+                        min="0"
+                        max="9999"
+                        required>
+                </label>
+
+                <label>
+                    🌸 Hồng
+
+                    <input id="historyP"
+                        type="number"
+                        min="0"
+                        max="9999"
+                        required>
+                </label>
+
+            </div>
+
+            <div class="scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Cầu thủ</th>
+                            <th>Đội</th>
+                            <th>Bàn</th>
+                            <th>Kiến tạo</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyRows"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">
+                    Lưu trận đấu
+                </button>
+
+                <button type="button"
+                    class="alt"
+                    onclick="$('historyEditor').close()">
+
+                    Hủy
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script>
+
+        /* =================================
+           1. KHAI BÁO BIẾN
+        ================================= */
+
+        const $ = id =>
+            document.getElementById(id);
+
+        const esc = s => String(s).replace(
+            /[&<>"']/g,
+            c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c])
+        );
+
+        let db = {
+            players: [],
+            matches: {}
+        };
+
+        let revision = 0;
+        let busy = false;
+        let ready = false;
+
+        let confirmed = JSON.stringify(db);
+
+        let edit = null;
+        let offset = 0;
+        let selected = '';
+
+        let memberDirty = false;
+        let scoreDirty = false;
+        let historyKey = null;
+
+        /* =================================
+           2. CLOUDFLARE API
+        ================================= */
+
+        async function api(method = 'GET', body) {
+
+            const r = await fetch('/api/state', {
+
+                method,
+
+                cache: 'no-store',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                ...(body
+                    ? { body: JSON.stringify(body) }
+                    : {})
+
+            });
+
+            const x = await r.json();
+
+            if (!r.ok) {
+                throw Error(
+                    x.error || 'Lỗi kết nối'
+                );
+            }
+
+            return x;
+        }
+
+        function status(t) {
+            $('syncStatus').textContent = t;
+        }
+
+        function lock(v) {
+
+            busy = v;
+
+            document.querySelector('main').inert =
+                v || !ready;
+
+            $('refreshBtn').disabled = v;
+        }
+
+        /* =================================
+           3. TẢI DỮ LIỆU
+        ================================= */
+
+        async function refreshData() {
+
+            if (busy) return;
+
+            lock(true);
+
+            status('Đang tải dữ liệu chung…');
+
+            try {
+
+                const x = await api();
+
+                db = x.state;
+                revision = x.revision;
+
+                confirmed = JSON.stringify(db);
+
+                ready = true;
+                scoreDirty = false;
+
+                resetForm();
+                render();
+
+                status('Đã tải dữ liệu mới nhất');
+
+            } catch (e) {
+
+                status(
+                    'Không tải được dữ liệu: ' +
+                    e.message
+                );
+
+            } finally {
+
+                lock(false);
+
+            }
+        }
+
+        /* =================================
+           4. LƯU DỮ LIỆU LÊN D1
+        ================================= */
+
+        async function save() {
+
+            if (busy || !ready) {
+                return false;
+            }
+
+            lock(true);
+
+            status('Đang lưu lên D1…');
+
+            try {
+
+                const snapshot = JSON.stringify(db);
+
+                const x = await api('PUT', {
+
+                    state: JSON.parse(snapshot),
+                    revision
+
+                });
+
+                revision = x.revision;
+                confirmed = snapshot;
+
+                status('Đã lưu lên D1');
+
+                return true;
+
+            } catch (e) {
+
+                db = JSON.parse(confirmed);
+
+                render();
+
+                status('Chưa lưu: ' + e.message);
+
+                alert(
+                    'Chưa lưu: ' + e.message +
+                    '. Hãy tải lại dữ liệu.'
+                );
+
+                return false;
+
+            } finally {
+
+                lock(false);
+
+            }
+        }
+
+        /* =================================
+           5. TỰ ĐỘNG ĐỒNG BỘ 10 GIÂY
+        ================================= */
+
+        async function autoSync() {
+
+            if (
+                busy ||
+                document.hidden ||
+                $('historyEditor').open ||
+                edit ||
+                memberDirty ||
+                scoreDirty ||
+                document.activeElement?.matches(
+                    'input, select, textarea'
+                )
+            ) {
+                return;
+            }
+
+            if (!ready) {
+
+                await refreshData();
+                return;
+
+            }
+
+            lock(true);
+
+            try {
+
+                const x = await api();
+
+                if (x.revision !== revision) {
+
+                    db = x.state;
+                    revision = x.revision;
+
+                    confirmed = JSON.stringify(db);
+
+                    render();
+                }
+
+                status(
+                    'Đã đồng bộ • ' +
+                    new Date().toLocaleTimeString('vi-VN')
+                );
+
+            } catch (e) {
+
+                status(
+                    'Đồng bộ tạm gián đoạn: ' +
+                    e.message
+                );
+
+            } finally {
+
+                lock(false);
+
+            }
+        }
+
+        /* =================================
+           6. XỬ LÝ NGÀY THI ĐẤU
+        ================================= */
+
+        const dateKey = d =>
+            `${d.getFullYear()}-${
+                String(d.getMonth() + 1).padStart(2, '0')
+            }-${
+                String(d.getDate()).padStart(2, '0')
+            }`;
+
+        function dates() {
+
+            const d = new Date();
+
+            d.setHours(12, 0, 0, 0);
+
+            d.setDate(
+                d.getDate() -
+                ((d.getDay() + 6) % 7) +
+                offset * 7
+            );
+
+            return [1, 3, 6].map(n => {
+
+                const x = new Date(d);
+
+                x.setDate(x.getDate() + n);
+
+                return dateKey(x);
+
+            });
+        }
+
+        function match() {
+
+            return db.matches[selected] ?? (
+                db.matches[selected] = {
+
+                    attendance: {},
+                    blue: [],
+                    pink: [],
+                    events: {}
+
+                }
+            );
+        }
+
+        function week(n) {
+
+            scoreDirty = false;
+
+            offset += n;
+
+            selected = dates()[0];
+
+            render();
+        }
+
+        function choose(d) {
+
+            scoreDirty = false;
+            selected = d;
+
+            render();
+        }
+
+        /* =================================
+           7. MENU ĐIỀU HƯỚNG
+        ================================= */
+
+        function tab(id) {
+
+            for (
+                const x of
+                ['match', 'members', 'history']
+            ) {
+
+                $(x).classList.toggle(
+                    'hidden',
+                    x !== id
+                );
+            }
+
+            render();
+        }
+
+        /* =================================
+           8. TÍNH ĐIỂM CẦU THỦ
+        ================================= */
+
+        function rating(p) {
+
+            return (
+                p.skill * 0.5 +
+                p.fitness * 0.3 +
+                p.teamwork * 0.2
+            );
+        }
+
+        /* =================================
+           9. ĐĂNG KÝ THAM GIA
+        ================================= */
+
+        function setAttend(id, v) {
+
+            const m = match();
+
+            m.attendance[id] = v;
+
+            if (v !== 'yes') {
+
+                m.blue = m.blue.filter(
+                    x => x !== id
+                );
+
+                m.pink = m.pink.filter(
+                    x => x !== id
+                );
+            }
+
+            save();
+            render();
+        }
+
+        /* =================================
+           10. TỰ ĐỘNG CHIA ĐỘI
+        ================================= */
+
+        function balance() {
+
+            const m = match();
+
+            const ps = db.players
+                .filter(
+                    p => m.attendance[p.id] === 'yes'
+                )
+                .sort(
+                    (a, b) => rating(b) - rating(a)
+                );
+
+            m.blue = [];
+            m.pink = [];
+
+            const totals = [0, 0];
+            const gk = [0, 0];
+
+            for (const p of ps) {
+
+                let t;
+
+                if (m.blue.length > m.pink.length) {
+
+                    t = 1;
+
+                } else if (
+                    m.pink.length > m.blue.length
+                ) {
+
+                    t = 0;
+
+                } else if (
+                    p.position === 'Thủ môn' &&
+                    gk[0] !== gk[1]
+                ) {
+
+                    t = gk[0] < gk[1] ? 0 : 1;
+
+                } else {
+
+                    t = totals[0] <= totals[1]
+                        ? 0 : 1;
+                }
+
+                m[t ? 'pink' : 'blue'].push(p.id);
+
+                totals[t] += rating(p);
+
+                if (p.position === 'Thủ môn') {
+                    gk[t]++;
+                }
+            }
+
+            save();
+            render();
+        }
+
+        /* =================================
+           11. ĐỔI ĐỘI VÀ XÓA ĐỘI HÌNH
+        ================================= */
+
+        function move(id, from) {
+
+            const m = match();
+
+            const to = from === 'blue'
+                ? 'pink'
+                : 'blue';
+
+            m[from] = m[from].filter(
+                x => x !== id
+            );
+
+            m[to].push(id);
+
+            save();
+            render();
+        }
+
+        function clearTeams() {
+
+            const m = match();
+
+            m.blue = [];
+            m.pink = [];
+
+            save();
+            render();
+        }
+
+        /* =================================
+           12. BÀN THẮNG VÀ KIẾN TẠO
+        ================================= */
+
+        function eventVal(id, k, v) {
+
+            (match().events[id] ??= {})[k] =
+                Math.max(
+                    0,
+                    Math.floor(Number(v) || 0)
+                );
+
+            save();
+        }
+
+        /* =================================
+           13. HIỂN THỊ ĐỘI HÌNH
+        ================================= */
+
+        function team(k) {
+
+            const m = match();
+
+            const ps = m[k]
+                .map(
+                    id => db.players.find(
+                        p => p.id === id
+                    )
+                )
+                .filter(Boolean);
+
+            const total = ps.reduce(
+                (s, p) => s + rating(p), 0
+            ).toFixed(1);
+
+            return `
+                <p class="muted">
+                    ${ps.length} cầu thủ
+                    • Tổng điểm ${total}
+                </p>
+            ` + (
+
+                ps.map(p => `
+
+                    <div class="player">
+
+                        <div>
+
+                            <b>${esc(p.name)}</b>
+
+                            <span class="pill">
+                                ${rating(p).toFixed(1)}
+                            </span>
+
+                            <div class="muted">
+                                ${esc(p.position)}
+                                · #${esc(p.number || '–')}
+                            </div>
+
+                            <label>
+                                Bàn
+
+                                <input
+                                    style="width:60px"
+                                    type="number"
+                                    min="0"
+                                    value="${m.events[p.id]?.g || 0}"
+                                    onchange="eventVal(
+                                        '${p.id}',
+                                        'g',
+                                        this.value
+                                    )">
+                            </label>
+
+                            <label>
+                                Kiến tạo
+
+                                <input
+                                    style="width:60px"
+                                    type="number"
+                                    min="0"
+                                    value="${m.events[p.id]?.a || 0}"
+                                    onchange="eventVal(
+                                        '${p.id}',
+                                        'a',
+                                        this.value
+                                    )">
+                            </label>
+
+                        </div>
+
+                        <button class="alt"
+                            onclick="move('${p.id}','${k}')">
+
+                            Đổi đội
+
+                        </button>
+
+                    </div>
+
+                `).join('') ||
+
+                '<p class="muted">Chưa có cầu thủ</p>'
+
+            );
+        }
+
+        /* =================================
+           14. QUẢN LÝ THÀNH VIÊN
+        ================================= */
+
+        function resetForm() {
+
+            $('memberForm').reset();
+
+            edit = null;
+            memberDirty = false;
+        }
+
+        $('memberForm').addEventListener(
+            'input',
+            () => memberDirty = true
+        );
+
+        for (const id of ['scoreB', 'scoreP']) {
+
+            $(id).addEventListener(
+                'input',
+                () => scoreDirty = true
+            );
+        }
+
+        $('memberForm').onsubmit = e => {
+
+            e.preventDefault();
+
+            const p = {
+
+                id: edit || crypto.randomUUID(),
+
+                name: $('name').value.trim(),
+
+                number: $('number').value,
+
+                position: $('position').value,
+
+                skill: +$('skill').value,
+
+                fitness: +$('fitness').value,
+
+                teamwork: +$('teamwork').value
+
+            };
+
+            if (!p.name) return;
+
+            if (edit) {
+
+                db.players = db.players.map(
+                    x => x.id === edit ? p : x
+                );
+
+            } else {
+
+                db.players.push(p);
+
+            }
+
+            save();
+
+            resetForm();
+
+            render();
+        };
+
+        function editPlayer(id) {
+
+            const p = db.players.find(
+                x => x.id === id
+            );
+
+            if (!p) return;
+
+            edit = id;
+
+            for (const k of [
+
+                'name',
+                'number',
+                'position',
+                'skill',
+                'fitness',
+                'teamwork'
+
+            ]) {
+
+                $(k).value = p[k];
+
+            }
+
+            $('name').focus();
+        }
+
+        function delPlayer(id) {
+
+            if (!confirm(
+                'Xóa cầu thủ khỏi danh sách hiện tại?'
+            )) {
+                return;
+            }
+
+            db.players = db.players.filter(
+                p => p.id !== id
+            );
+
+            for (
+                const m of Object.values(db.matches)
+            ) {
+
+                if (m.result) continue;
+
+                m.blue = m.blue.filter(
+                    x => x !== id
+                );
+
+                m.pink = m.pink.filter(
+                    x => x !== id
+                );
+
+                delete m.attendance[id];
+            }
+
+            save();
+            render();
+        }
+
+        /* =================================
+           15. LƯU KẾT QUẢ TRẬN ĐẤU
+        ================================= */
+
+        async function saveResult() {
+
+            const m = match();
+
+            const b = +$('scoreB').value;
+            const p = +$('scoreP').value;
+
+            if (
+                !m.blue.length ||
+                !m.pink.length ||
+                !Number.isInteger(b) ||
+                !Number.isInteger(p) ||
+                b < 0 ||
+                p < 0
+            ) {
+
+                return alert(
+                    'Cần hai đội và tỷ số hợp lệ'
+                );
+            }
+
+            if (
+                m.result &&
+                !confirm('Cập nhật kết quả đã lưu?')
+            ) {
+                return;
+            }
+
+            m.result = {
+
+                b,
+
+                p,
+
+                players: [...m.blue, ...m.pink]
+                    .map(id => ({
+
+                        id,
+
+                        name: db.players.find(
+                            x => x.id === id
+                        )?.name || '',
+
+                        team: m.blue.includes(id)
+                            ? 'blue'
+                            : 'pink',
+
+                        g: m.events[id]?.g || 0,
+
+                        a: m.events[id]?.a || 0
+
+                    }))
+
+            };
+
+            if (await save()) {
+
+                scoreDirty = false;
+
+                render();
+
+                alert('Đã lưu kết quả');
+            }
+        }
+
+        /* =================================
+           16. SAO LƯU DỮ LIỆU JSON
+        ================================= */
+
+        function exportData() {
+
+            const a = document.createElement('a');
+
+            a.href = URL.createObjectURL(
+
+                new Blob(
+                    [JSON.stringify(db, null, 2)],
+                    { type: 'application/json' }
+                )
+
+            );
+
+            a.download = 'nato-fc-backup.json';
+
+            a.click();
+
+            URL.revokeObjectURL(a.href);
+        }
+
+        async function importData(e) {
+
+            try {
+
+                const x = JSON.parse(
+                    await e.target.files[0].text()
+                );
+
+                if (
+                    !Array.isArray(x.players) ||
+                    !x.matches ||
+                    !x.players.every(p =>
+                        typeof p.id === 'string' &&
+                        /^[a-zA-Z0-9-]+$/.test(p.id) &&
+                        typeof p.name === 'string'
+                    )
+                ) {
+                    throw Error('Tệp không hợp lệ');
+                }
+
+                if (confirm(
+                    'Thay thế dữ liệu hiện tại bằng bản sao lưu?'
+                )) {
+
+                    db = x;
+
+                    await save();
+
+                    render();
+                }
+
+            } catch {
+
+                alert('Tệp không hợp lệ');
+
+            } finally {
+
+                e.target.value = '';
+
+            }
+        }
+
+        /* =================================
+           17. THÊM / SỬA LỊCH SỬ
+        ================================= */
+
+        function openHistory(d = null) {
+
+            if (busy || !ready) return;
+
+            historyKey = d;
+
+            const r = d
+                ? db.matches[d]?.result
+                : null;
+
+            if (d && !r) return;
+
+            const players = new Map(
+
+                db.players.map(p => [
+
+                    p.id,
+
+                    {
+                        id: p.id,
+                        name: p.name,
+                        team: '',
+                        g: 0,
+                        a: 0
+                    }
+
+                ])
+
+            );
+
+            for (const p of r?.players || []) {
+
+                players.set(p.id, p);
+
+            }
+
+            $('historyTitle').textContent =
+                d ? 'Sửa trận đấu' : 'Thêm trận đấu';
+
+            $('historyDate').value =
+                d || selected || dateKey(new Date());
+
+            $('historyDate').readOnly = !!d;
+
+            $('historyB').value = r?.b ?? 0;
+            $('historyP').value = r?.p ?? 0;
+
+            $('historyRows').innerHTML =
+                [...players.values()].map(p => `
+
+                    <tr data-id="${esc(p.id)}">
+
+                        <td>${esc(p.name)}</td>
+
+                        <td>
+
+                            <select aria-label="Đội">
+
+                                <option value="">
+                                    Không tham gia
+                                </option>
+
+                                <option value="blue"
+                                    ${p.team === 'blue'
+                                        ? 'selected' : ''}>
+
+                                    Áo xanh
+
+                                </option>
+
+                                <option value="pink"
+                                    ${p.team === 'pink'
+                                        ? 'selected' : ''}>
+
+                                    Áo hồng
+
+                                </option>
+
+                            </select>
+
+                        </td>
+
+                        <td>
+
+                            <input
+                                aria-label="Bàn"
+                                type="number"
+                                min="0"
+                                max="9999"
+                                required
+                                value="${p.g || 0}">
+
+                        </td>
+
+                        <td>
+
+                            <input
+                                aria-label="Kiến tạo"
+                                type="number"
+                                min="0"
+                                max="9999"
+                                required
+                                value="${p.a || 0}">
+
+                        </td>
+
+                    </tr>
+
+                `).join('');
+
+            $('historyEditor').showModal();
+        }
+
+        /* =================================
+           18. LƯU LỊCH SỬ TRẬN ĐẤU
+        ================================= */
+
+        $('historyForm').onsubmit = async e => {
+
+            e.preventDefault();
+
+            if (busy) return;
+
+            const d = $('historyDate').value;
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+                return;
+            }
+
+            if (
+                !historyKey &&
+                db.matches[d]?.result
+            ) {
+
+                return alert(
+                    'Ngày này đã có kết quả. Hãy dùng nút Sửa.'
+                );
+            }
+
+            const players =
+                [...$('historyRows').rows]
+
+                    .map(row => {
+
+                        const [g, a] =
+                            row.querySelectorAll('input');
+
+                        return {
+
+                            id: row.dataset.id,
+
+                            name: row.cells[0].textContent,
+
+                            team: row.querySelector(
+                                'select'
+                            ).value,
+
+                            g: +g.value,
+
+                            a: +a.value
+
+                        };
+
+                    })
+
+                    .filter(p => p.team);
+
+            if (
+                !players.some(p => p.team === 'blue') ||
+                !players.some(p => p.team === 'pink')
+            ) {
+
+                return alert(
+                    'Mỗi đội cần ít nhất một cầu thủ.'
+                );
+            }
+
+            const m = db.matches[d] ??= {
+
+                attendance: {},
+                blue: [],
+                pink: [],
+                events: {}
+
+            };
+
+            m.blue = players
+
+                .filter(p => p.team === 'blue')
+
+                .map(p => p.id);
+
+            m.pink = players
+
+                .filter(p => p.team === 'pink')
+
+                .map(p => p.id);
+
+            m.attendance = { ...m.attendance };
+
+            for (
+                const id of Object.keys(m.attendance)
+            ) {
+
+                if (m.attendance[id] === 'yes') {
+
+                    m.attendance[id] = 'pending';
+
+                }
+            }
+
+            m.events = {};
+
+            for (const p of players) {
+
+                m.attendance[p.id] = 'yes';
+
+                m.events[p.id] = {
+
+                    g: p.g,
+                    a: p.a
+
+                };
+            }
+
+            m.result = {
+
+                b: +$('historyB').value,
+
+                p: +$('historyP').value,
+
+                players
+
+            };
+
+            if (await save()) {
+
+                $('historyEditor').close();
+
+                scoreDirty = false;
+
+                render();
+            }
+        };
+
+        /* =================================
+           19. XÓA LỊCH SỬ TRẬN ĐẤU
+        ================================= */
+
+        async function deleteHistory(d) {
+
+            if (
+                busy ||
+                !db.matches[d]?.result
+            ) {
+                return;
+            }
+
+            if (!confirm(
+                'Xóa kết quả trận ' + d +
+                '? Đội hình và điểm danh vẫn được giữ.'
+            )) {
+                return;
+            }
+
+            delete db.matches[d].result;
+
+            if (await save()) {
+
+                scoreDirty = false;
+
+                render();
+            }
+        }
+
+        /* =================================
+           20. HIỂN THỊ TOÀN BỘ GIAO DIỆN
+        ================================= */
+
+        function render() {
+
+            const ds = dates();
+
+            if (!ds.includes(selected)) {
+
+                selected = ds[0];
+
+            }
+
+            const m = match();
+
+            /* LỊCH THI ĐẤU */
+
+            $('weekLabel').textContent =
+                ds[0] + ' → ' + ds[2];
+
+            $('days').innerHTML = ds.map((d, i) => `
+
+                <button
+                    class="${d === selected
+                        ? 'active' : 'alt'}"
+                    onclick="choose('${d}')">
+
+                    ${['Thứ 3', 'Thứ 5', 'Chủ nhật'][i]}
+
+                    · ${d.slice(8)}/${d.slice(5, 7)}
+
+                </button>
+
+            `).join('');
+
+            /* TỔNG QUAN */
+
+            $('summary').innerHTML = [
+
+                [
+                    'Thành viên',
+                    db.players.length
+                ],
+
+                [
+                    'Đăng ký trận này',
+
+                    db.players.filter(
+                        p => m.attendance[p.id] === 'yes'
+                    ).length
+                ],
+
+                [
+                    'Trận đã lưu',
+
+                    Object.values(db.matches)
+                        .filter(x => x.result).length
+                ]
+
+            ].map(([l, v]) => `
+
+                <div class="panel">
+
+                    <div class="muted">${l}</div>
+
+                    <div class="stat">${v}</div>
+
+                </div>
+
+            `).join('');
+
+            /* ĐĂNG KÝ THAM GIA */
+
+            $('attendance').innerHTML =
+
+                db.players.map(p => `
+
+                    <div class="player">
+
+                        <span>
+
+                            <b>${esc(p.name)}</b>
+
+                            <span class="muted">
+
+                                ${esc(p.position)}
+
+                                · ${rating(p).toFixed(1)}
+
+                            </span>
+
+                        </span>
+
+                        <select onchange="
+                            setAttend('${p.id}',this.value)
+                        ">
+
+                            ${[
+
+                                ['pending', 'Chưa xác nhận'],
+                                ['yes', 'Tham gia'],
+                                ['no', 'Vắng']
+
+                            ].map(([v, l]) => `
+
+                                <option value="${v}"
+
+                                    ${(m.attendance[p.id]
+                                        || 'pending') === v
+                                        ? 'selected' : ''}>
+
+                                    ${l}
+
+                                </option>
+
+                            `).join('')}
+
+                        </select>
+
+                    </div>
+
+                `).join('') ||
+
+                '<p class="muted">Hãy thêm cầu thủ ở mục Thành viên trước.</p>';
+
+            /* ĐỘI HÌNH */
+
+            $('blue').innerHTML = team('blue');
+
+            $('pink').innerHTML = team('pink');
+
+            if (!scoreDirty) {
+
+                $('scoreB').value = m.result?.b ?? 0;
+
+                $('scoreP').value = m.result?.p ?? 0;
+
+            }
+
+            /* DANH SÁCH THÀNH VIÊN */
+
+            $('roster').innerHTML =
+                db.players.map(p => `
+
+                    <tr>
+
+                        <td>${esc(p.name)}</td>
+
+                        <td>${esc(p.number)}</td>
+
+                        <td>${esc(p.position)}</td>
+
+                        <td>
+                            ${p.skill} /
+                            ${p.fitness} /
+                            ${p.teamwork}
+                        </td>
+
+                        <td>
+                            ${rating(p).toFixed(1)}
+                        </td>
+
+                        <td>
+
+                            <button class="alt"
+                                onclick="editPlayer('${p.id}')">
+
+                                Sửa
+
+                            </button>
+
+                            <button class="danger"
+                                onclick="delPlayer('${p.id}')">
+
+                                Xóa
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `).join('');
+
+            /* LỊCH SỬ ĐÃ LƯU */
+
+            const rs = Object.entries(db.matches)
+
+                .filter(([d, m]) => m.result)
+
+                .sort(
+                    (a, b) => b[0].localeCompare(a[0])
+                );
+
+            /* THỐNG KÊ CẦU THỦ */
+
+            $('stats').innerHTML =
+                db.players.map(p => {
+
+                    let n = 0;
+                    let w = 0;
+                    let g = 0;
+                    let a = 0;
+
+                    for (const [, m] of rs) {
+
+                        const r = m.result;
+
+                        const x = r.players.find(
+                            x => x.id === p.id
+                        );
+
+                        if (x) {
+
+                            n++;
+
+                            g += x.g;
+
+                            a += x.a;
+
+                            if (
+                                x.team === 'blue'
+                                    ? r.b > r.p
+                                    : r.p > r.b
+                            ) {
+
+                                w++;
+
+                            }
+                        }
+                    }
+
+                    return `
+
+                        <tr>
+
+                            <td>${esc(p.name)}</td>
+
+                            <td>${n}</td>
+
+                            <td>${w}</td>
+
+                            <td>${g}</td>
+
+                            <td>${a}</td>
+
+                            <td>
+                                ${n
+                                    ? Math.round(w / n * 100)
+                                    : 0}%
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }).join('');
+
+            /* HIỂN THỊ LỊCH SỬ TRẬN ĐẤU */
+
+            $('results').innerHTML =
+
+                rs.map(([d, m]) => `
+
+                    <div class="player">
+
+                        <b>${esc(d)}</b>
+
+                        <span>
+
+                            🔵 ${m.result.b}
+                            –
+                            ${m.result.p} 🌸
+
+                        </span>
+
+                        <span class="muted">
+
+                            ${m.result.players.length}
+                            cầu thủ
+
+                        </span>
+
+                        <div class="fields">
+
+                            <button class="alt"
+                                onclick="openHistory('${d}')">
+
+                                Sửa
+
+                            </button>
+
+                            <button class="danger"
+                                onclick="deleteHistory('${d}')">
+
+                                Xóa
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                `).join('') ||
+
+                '<p class="muted">Chưa có kết quả.</p>';
+
+        }
+
+        /* =================================
+           21. KHỞI ĐỘNG WEBSITE
+        ================================= */
+
+        render();
+
+        lock(false);
+
+        refreshData();
+
+        // Tự động đồng bộ mỗi 10 giây
+
+        setInterval(autoSync, 10000);
+
+    </script>
+
+</body>
+
+</html>
