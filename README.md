@@ -20,3 +20,4 @@ Xuất JSON từ trình duyệt V1 cũ, sau đó vào Lịch sử & thống kê 
 
 ## Kiểm tra
 Mở hai trình duyệt, thêm cầu thủ trên A, tải dữ liệu mới nhất trên B. Thử chia đội, lưu kết quả, kiểm tra lịch sử trên B. Chưa kiểm thử trên Cloudflare thật.
+# natofc
